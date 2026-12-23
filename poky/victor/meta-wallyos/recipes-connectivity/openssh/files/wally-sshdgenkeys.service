@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenSSH host key generation (first boot, kept on /data/ssh)
+After=mount-data.service
+ConditionPathIsMountPoint=/data
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=@LIBEXECDIR@/sshd_check_keys
+Nice=10
