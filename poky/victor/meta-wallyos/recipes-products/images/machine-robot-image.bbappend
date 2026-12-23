@@ -28,6 +28,12 @@ wallyos_check_rootfs () {
         grep -q '^PubkeyAcceptedKeyTypes +ssh-rsa' $f || bbfatal "WallyOS: $c lacks PubkeyAcceptedKeyTypes +ssh-rsa"
         grep -q '^HostKey /data/ssh/' $f || bbfatal "WallyOS: $c has no HostKey in /data/ssh"
     done
+    # the firewall units must wait for the xtables lock (they start together at boot)
+    for u in iptables ip6tables; do
+        f=$(ls ${IMAGE_ROOTFS}${systemd_unitdir}/system/$u.service ${IMAGE_ROOTFS}${nonarch_libdir}/systemd/system/$u.service 2> /dev/null | head -n 1)
+        [ -n "$f" ] || bbfatal "WallyOS: $u.service not found"
+        grep '^ExecStart=' $f | grep -q -- ' -w ' || bbfatal "WallyOS: $u.service ExecStart lacks -w"
+    done
     [ -s ${IMAGE_ROOTFS}${sysconfdir}/ssh/authorized_keys ] || bbfatal "WallyOS: /etc/ssh/authorized_keys missing"
 
     if [ "${WALLY_SLIM_BUILD}" = "1" ]; then
