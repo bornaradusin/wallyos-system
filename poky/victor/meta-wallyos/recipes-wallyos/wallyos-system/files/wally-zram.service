@@ -1,0 +1,15 @@
+[Unit]
+Description=WallyOS: zram swap
+DefaultDependencies=no
+ConditionPathExists=/sys/block/zram0
+Before=swap.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/wally-zram
+ExecStop=-/usr/sbin/swapoff /dev/zram0
+
+[Install]
+WantedBy=swap.target

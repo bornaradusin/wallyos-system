@@ -1,0 +1,11 @@
+#!/bin/sh
+# WallyOS: compressed swap in RAM (zram, lzo), a quarter of the RAM. Only used under memory pressure.
+Z=/sys/block/zram0
+[ -e $Z ] || exit 0
+grep -q '^/dev/zram0 ' /proc/swaps && exit 0
+kb=$(awk '/^MemTotal:/ { print int($2 / 4) }' /proc/meminfo)
+echo 1 > $Z/reset 2> /dev/null
+grep -q lzo $Z/comp_algorithm && echo lzo > $Z/comp_algorithm
+echo "${kb}K" > $Z/disksize || exit 1
+mkswap /dev/zram0 > /dev/null || exit 1
+swapon -p 100 /dev/zram0
