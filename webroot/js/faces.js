@@ -122,7 +122,7 @@ async function faceTrain() {
     try {
         const qs = new URLSearchParams({ name });
         await facesFetchText(`/api/mods/Faces/trainFace?${qs.toString()}`);
-        facesSetStatus('Enroll started. Look at Vector.', false);
+        facesSetStatus('Enroll started. Look at Wally.', false);
         input.value = '';
         facesRefresh();
     } catch (e) {
