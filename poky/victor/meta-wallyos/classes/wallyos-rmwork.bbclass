@@ -1,10 +1,8 @@
-# WallyOS: recipes using qprebuilt with a source dir get a do_prebuilt task that copies ${D} after the
-# build. rm_work deletes ${D} and that task's stamp, so the next build reruns do_prebuilt and fails.
-# Keep the work dirs of those recipes.
+# WallyOS: qprebuilt recipes put their files into ${D} in their own tasks (do_prebuilt_install,
+# do_prebuilt). rm_work deletes ${D} but keeps those stamps, so when a dependency changes (e.g. the
+# kernel), do_package reruns on an empty ${D} and the package comes out empty, or do_prebuilt fails.
+# Keep the work dirs of all qprebuilt recipes.
 python __anonymous () {
-    import os
-    if bb.data.inherits_class('qprebuilt', d):
-        srcdir = d.getVar('SRC_DIR')
-        if srcdir and os.path.isdir(srcdir):
-            d.appendVar('RM_WORK_EXCLUDE', ' ' + d.getVar('PN'))
+    if bb.data.inherits_class("qprebuilt", d):
+        d.appendVar("RM_WORK_EXCLUDE", " " + d.getVar("PN"))
 }
