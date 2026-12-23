@@ -263,6 +263,7 @@ FINAL_BUILD_INVOCATION="cd $(pwd)/poky && \
     source build/conf/set_bb_env.sh && \
     echo ${BUILD_INCREMENT} > ${DIRPATH}/poky/build/anki-build-version && \
     export AUTO_UPDATE=${AUTO_UPDATE} && \
+    export WALLY_SLIM=${WALLY_SLIM} && \
     ${YOCTO_BUILD_COMMAND} && \
     cd ${DIRPATH}/ota && \
     rm -rf ../_build/*.img ../_build/*.stats ../_build/*.ini ../_build/*.enc && \
