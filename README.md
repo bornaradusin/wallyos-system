@@ -9,7 +9,7 @@ All changes live in `poky/victor/meta-wallyos` (plus two build settings), so Wir
 - **zram swap**: a quarter of the RAM as compressed swap (lzo), only used when memory runs low.
 - **Smaller RAM journal**: logs stay in RAM as before. syslog-ng still writes `/var/log/messages`; the journal's own RAM copy is capped at 2 MB instead of ~10 MB.
 - **SSH host keys per robot**: WireOS ships the same private host keys in every image. Here each robot makes its own on first boot and keeps them in `/data/ssh`. Root key login (`/etc/ssh/authorized_keys`) is unchanged.
-- **Release images without dev tools**: `-bt oskr`/`prod` builds (or `WALLY_SLIM=1`) leave out btop, htop, strace, gdbserver and vim, and build the kernel without debug info and ftrace. Dev builds keep them. nano is in every image.
+- **Release images without dev tools**: `-bt oskr`/`prod` builds (or `WALLY_SLIM=1`) leave out btop, htop, strace, gdbserver and vim, and build the kernel without debug info. Dev builds keep them. nano is in every image.
 - **Crash dumps** older than 14 days are deleted by the daily tmpfiles clean-up.
 - **No kernel copy in /boot** (the robot boots the kernel from the boot partition): 8 MB smaller.
 - **Faster builds**: `rm_work` (the image recipe keeps its work dir) and no mirror tarballs.
@@ -22,7 +22,7 @@ Same as WireOS (Docker, x86_64 Linux, ~16 GB RAM free for the first build):
 git clone --recurse-submodules https://github.com/bornaradusin/wallyos-system
 cd wallyos-system
 ./build/build.sh -bt dev -v <N>                  # dev image, OTA in _build/vicos-3.0.2.<N>d.ota
-WALLY_SLIM=1 ./build/build.sh -bt dev -v <N>     # dev-signed, without dev tools
+AUTO_UPDATE=1 WALLY_SLIM=1 ./build/build.sh -bt dev -v <N>   # release base: auto-update on, no dev tools
 ```
 
 Use an `<N>` above the robot's current version (`/etc/os-version-code`). WallyOS's repack tool (`wallyos/ci/repack_ota.py` in the WallyOS repo) then puts WallyOS's `/anki` into this OTA.
