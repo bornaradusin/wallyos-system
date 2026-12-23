@@ -18,6 +18,18 @@ wallyos_check_rootfs () {
     if ls ${IMAGE_ROOTFS}${sysconfdir}/ssh/ssh_host_*_key > /dev/null 2>&1; then
         bbfatal "WallyOS: private SSH host keys found in the image"
     fi
+    # the sshd config sshd really runs (SSHD_OPTS -f in /etc/default/ssh, set by OE's read-only rootfs
+    # hook) must allow the root key login; both configs are checked, whichever ends up used
+    cfg=$(sed -n "s/^SSHD_OPTS=.*-f *\([^' \"]*\).*/\1/p" ${IMAGE_ROOTFS}${sysconfdir}/default/ssh | tail -n 1)
+    for c in $cfg ${sysconfdir}/ssh/sshd_config ${sysconfdir}/ssh/sshd_config_readonly; do
+        f=${IMAGE_ROOTFS}$c
+        [ -f $f ] || bbfatal "WallyOS: $c missing"
+        grep -q '^AuthorizedKeysFile.*/etc/ssh/authorized_keys' $f || bbfatal "WallyOS: $c lacks /etc/ssh/authorized_keys"
+        grep -q '^PubkeyAcceptedKeyTypes +ssh-rsa' $f || bbfatal "WallyOS: $c lacks PubkeyAcceptedKeyTypes +ssh-rsa"
+        grep -q '^HostKey /data/ssh/' $f || bbfatal "WallyOS: $c has no HostKey in /data/ssh"
+    done
+    [ -s ${IMAGE_ROOTFS}${sysconfdir}/ssh/authorized_keys ] || bbfatal "WallyOS: /etc/ssh/authorized_keys missing"
+
     if [ "${WALLY_SLIM_BUILD}" = "1" ]; then
         for f in btop htop strace gdbserver vim.tiny; do
             [ ! -e ${IMAGE_ROOTFS}${bindir}/$f ] || bbfatal "WallyOS: release image still has $f"
