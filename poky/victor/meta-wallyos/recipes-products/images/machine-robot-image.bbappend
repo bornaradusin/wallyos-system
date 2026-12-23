@@ -62,6 +62,10 @@ wallyos_check_rootfs () {
         bbnote "WallyOS: $u-restore accepts the unit's arguments ($(echo "$err" | head -n 1))"
     done
     [ -s ${IMAGE_ROOTFS}${sysconfdir}/ssh/authorized_keys ] || bbfatal "WallyOS: /etc/ssh/authorized_keys missing"
+    # the login message says WallyOS and never shows WireOS or the internal 3.0.2.Nd
+    m=${IMAGE_ROOTFS}${sbindir}/vector-motd
+    grep -q '^NAME=WallyOS$' $m || bbfatal "WallyOS: the login message does not say WallyOS"
+    ! grep -q -i 'wireos\|getprop ro.anki.version\|cfw.prettyname\|3\.0\.2' $m || bbfatal "WallyOS: the login message still shows WireOS or the internal version"
 
     if [ "${WALLY_SLIM_BUILD}" = "1" ]; then
         for f in btop htop strace gdbserver vim.tiny; do
