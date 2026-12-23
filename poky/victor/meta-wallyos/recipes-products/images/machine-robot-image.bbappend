@@ -18,6 +18,7 @@ wallyos_drop_unused () {
 }
 
 ROOTFS_POSTPROCESS_COMMAND += " wallyos_check_rootfs;"
+do_rootfs[depends] += "qemu-native:do_populate_sysroot"
 wallyos_check_rootfs () {
     # no shared private SSH host keys in the image: each robot makes its own on first boot
     if ls ${IMAGE_ROOTFS}${sysconfdir}/ssh/ssh_host_*_key > /dev/null 2>&1; then
@@ -37,7 +38,28 @@ wallyos_check_rootfs () {
     for u in iptables ip6tables; do
         f=$(ls ${IMAGE_ROOTFS}${systemd_unitdir}/system/$u.service ${IMAGE_ROOTFS}${nonarch_libdir}/systemd/system/$u.service 2> /dev/null | head -n 1)
         [ -n "$f" ] || bbfatal "WallyOS: $u.service not found"
-        grep '^ExecStart=' $f | grep -q -- ' -w ' || bbfatal "WallyOS: $u.service ExecStart lacks -w"
+        # iptables-restore 1.8 (legacy) wants the seconds as their own argument: "-w 5". A bare "-w" eats the
+        # rules file name as the seconds and fails (exit 2), so require the exact form for every restore line.
+        grep -q "^ExecStart=/usr/sbin/$u-restore -w 5 /" $f || bbfatal "WallyOS: $u.service ExecStart is not '$u-restore -w 5 <rules>'"
+        if grep -E "^Exec(Start|Reload)=/usr/sbin/$u-restore" $f | grep -v -q -- "-restore -w 5 /"; then
+            bbfatal "WallyOS: $u.service has a restore line without '-w 5'"
+        fi
+        # and run the image's own $u-restore (under qemu) in test mode with the unit's exact arguments:
+        # it must get past the option parsing ("line: 0" errors are bad options; in the build there is no
+        # netfilter, so it then stops at line 1 when it touches the kernel)
+        set -- $(grep '^ExecStart=' $f | sed 's/^ExecStart=//')
+        bin=$1; shift
+        args=""
+        for a in "$@"; do case "$a" in /*) args="$args ${IMAGE_ROOTFS}$a" ;; *) args="$args $a" ;; esac; done
+        real=${IMAGE_ROOTFS}$bin
+        while [ -L "$real" ]; do
+            t=$(readlink "$real"); case "$t" in /*) real=${IMAGE_ROOTFS}$t ;; *) real=$(dirname "$real")/$t ;; esac
+        done
+        err=$(XTABLES_LOCKFILE=${WORKDIR}/xtables.lock ${STAGING_BINDIR_NATIVE}/qemu-arm -L ${IMAGE_ROOTFS} -0 $(basename $bin) $real -t $args 2>&1 > /dev/null || true)
+        if [ -n "$err" ] && ! echo "$err" | grep -q -E "Error occurred at line: [1-9]"; then
+            bbfatal "WallyOS: $u.service arguments rejected by $u-restore (or it could not run): $err"
+        fi
+        bbnote "WallyOS: $u-restore accepts the unit's arguments ($(echo "$err" | head -n 1))"
     done
     [ -s ${IMAGE_ROOTFS}${sysconfdir}/ssh/authorized_keys ] || bbfatal "WallyOS: /etc/ssh/authorized_keys missing"
 
