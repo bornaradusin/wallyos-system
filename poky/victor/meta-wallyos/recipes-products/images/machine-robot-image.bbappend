@@ -10,6 +10,11 @@ IMAGE_INSTALL:remove = "${@d.getVar('WALLY_DEV_TOOLS') if d.getVar('WALLY_SLIM_B
 ROOTFS_POSTPROCESS_COMMAND += " wallyos_drop_unused;"
 wallyos_drop_unused () {
     rm -f ${IMAGE_ROOTFS}/boot/zImage*
+    if [ "${WALLY_SLIM_BUILD}" = "1" ]; then
+        # leftovers of the dev tools: btop's config (extra-conf) and the shell setup pointing at vim/btop
+        rm -f ${IMAGE_ROOTFS}${sysconfdir}/btop.conf
+        sed -i -e '/^alias btop=/d' -e "/^alias vi='vim'/d" -e 's/^EDITOR="vim"/EDITOR="nano"/' ${IMAGE_ROOTFS}${sysconfdir}/profile
+    fi
 }
 
 ROOTFS_POSTPROCESS_COMMAND += " wallyos_check_rootfs;"
@@ -40,5 +45,10 @@ wallyos_check_rootfs () {
         for f in btop htop strace gdbserver vim.tiny; do
             [ ! -e ${IMAGE_ROOTFS}${bindir}/$f ] || bbfatal "WallyOS: release image still has $f"
         done
+        [ ! -e ${IMAGE_ROOTFS}${sysconfdir}/btop.conf ] || bbfatal "WallyOS: release image still has /etc/btop.conf"
+        ! grep -q -E 'btop|vim' ${IMAGE_ROOTFS}${sysconfdir}/profile || bbfatal "WallyOS: /etc/profile still points at btop/vim"
+        if find ${IMAGE_ROOTFS} -path ${IMAGE_ROOTFS}/anki -prune -o \( -name 'btop*' -o -name 'htop*' -o -name 'strace*' -o -name 'gdbserver*' -o -name 'vim*' -o -name 'libthread_db*' \) -print | grep -q .; then
+            bbfatal "WallyOS: dev tool files left in the release image"
+        fi
     fi
 }
