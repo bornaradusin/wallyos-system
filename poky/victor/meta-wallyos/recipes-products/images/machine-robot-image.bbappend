@@ -1,6 +1,17 @@
 # WallyOS system additions
 IMAGE_INSTALL += "wallyos-system nano"
 
+# Firmware name in /build.prop (ro.build.os.cfw.name / ro.build.os.cfw.prettyname, written by
+# meta-anki's mdm-bootimg.inc gen_buildprop). This layer's appends run last, so these win.
+WHAT_OS_AM_I = "wallyos"
+PRETTY_OS_NAME = "WallyOS"
+IMAGE_PREPROCESS_COMMAND:append = " wallyos_check_buildprop;"
+wallyos_check_buildprop () {
+    b=${IMAGE_ROOTFS}/build.prop
+    grep -q '^ro.build.os.cfw.name=wallyos$' $b || bbfatal "WallyOS: build.prop cfw.name is not wallyos"
+    grep -q '^ro.build.os.cfw.prettyname=WallyOS$' $b || bbfatal "WallyOS: build.prop cfw.prettyname is not WallyOS"
+}
+
 # Release images (oskr/prod, or WALLY_SLIM=1 in the environment) leave the developer tools out.
 # Dev images keep them. nano stays everywhere.
 WALLY_DEV_TOOLS = "btop htop strace gdbserver vim-tiny"
