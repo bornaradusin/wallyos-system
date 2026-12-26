@@ -2,6 +2,13 @@
 
 This is the Linux system under [WallyOS](https://github.com/bornaradusin/WallyOS), custom firmware for the Anki Vector robot "Wally". It is a fork of [os-vector/wire-os](https://github.com/os-vector/wire-os) (WireOS's Yocto build). WallyOS's own programs (`/anki`) come from the WallyOS repo and are packed on top of the OTA this builds.
 
+<p align="right">
+  <a href="https://www.buymeacoffee.com/bornaradusin">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="140">
+  </a><br>
+  <sub>☕ All support goes to the Claude subscription and other costs that keep these projects going. Every coffee helps keep the updates coming. Thank you!</sub>
+</p>
+
 ## What it changes vs WireOS
 
 All changes live in `poky/victor/meta-wallyos` (plus two build settings), so WireOS updates merge cleanly.
@@ -164,11 +171,6 @@ cd wire-os
 
 - I try to make it so whenever changes are made, you don't need to do a full rebuild; however, due to this being synced up to poky's `master` branch, behavior can be unpredictable. **Due to this, I recommend doing a full rebuild each time.** You can clean your build directory by running `sudo rm -rf poky/build/tmp-glibc poky/build/cache poky/build/sstate-cache poky/build/downloads`.
 
-## Donate
-
-If you want to :P
-
-[![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/kercre123)
 
 ## Differences compared to normal Vector FW
 
