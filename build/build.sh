@@ -78,7 +78,7 @@ function check_submodules() {
 		BAD_SUBMODULE=1
 	fi
 	if [[ ! -d anki/wired/webroot ]]; then
-		errorMsg "The anki/wired submodule doesn't exist."
+		errorMsg "anki/wired is missing."
 		BAD_SUBMODULE=1
 	fi
 	if [[ ${BAD_SUBMODULE} == 1 ]]; then
