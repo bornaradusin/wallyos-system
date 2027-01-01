@@ -9,7 +9,7 @@ import (
 )
 
 var SensitivityPVLocation = "/data/data/com.anki.victor/persistent/picovoice/sensitivity2"
-var DefaultSensitivity = "0.45"
+var DefaultSensitivity = "0.85" // WallyOS: the wake word code's default (speechRecognizerPicovoice.cpp)
 
 type SensitivityPV struct {
 	vars.Modification
